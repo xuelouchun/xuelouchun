@@ -1,11 +1,2248 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <title>雪楼春</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07120f">
+<title>A Little Christmas Wish</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --gold: #e9c77b;
+  --cream: #f4ead5;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #07120f;
+  color: var(--cream);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 45%, #193b2d 0%, transparent 48%),
+    radial-gradient(ellipse at 50% 100%, #173c2d 0%, transparent 60%),
+    linear-gradient(180deg, #050d0c 0%, #0b1c16 65%, #08130f 100%);
+  transition: background 1.5s;
+}
+
+.scene[data-theme="sun"] {
+  background:
+    radial-gradient(ellipse at 50% 50%, #452318 0%, #20170f 43%, transparent 78%),
+    linear-gradient(180deg, #160d0b, #07120f);
+}
+
+.scene[data-theme="meteor"] {
+  background:
+    radial-gradient(ellipse at 50% 50%, #392044 0%, #151229 50%, transparent 85%),
+    linear-gradient(180deg, #090b1a, #07120f);
+}
+
+.scene[data-theme="planet"] {
+  background:
+    radial-gradient(ellipse at 50% 48%, #153d47 0%, #122736 48%, transparent 83%),
+    linear-gradient(180deg, #07121b, #06120f);
+}
+
+.scene[data-theme="constellation"] {
+  background:
+    radial-gradient(ellipse at 50% 50%, #29234c 0%, #11182e 55%, transparent 88%),
+    linear-gradient(180deg, #080d20, #07120f);
+}
+
+.scene[data-theme="aurora"] {
+  background:
+    radial-gradient(ellipse at 50% 50%, #153c37 0%, #142d32 48%, transparent 85%),
+    linear-gradient(180deg, #071817, #06120f);
+}
+
+/* 背景星光 */
+
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 20%, #fff 90%, transparent),
+    radial-gradient(1px 1px at 32% 12%, #e9c77b 90%, transparent),
+    radial-gradient(2px 2px at 80% 19%, #fff 90%, transparent),
+    radial-gradient(1px 1px at 70% 35%, #fff 90%, transparent),
+    radial-gradient(1px 1px at 90% 55%, #e9c77b 90%, transparent),
+    radial-gradient(1px 1px at 20% 65%, #fff 90%, transparent);
+  opacity: .65;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Canvas */
+
+#canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  touch-action: manipulation;
+}
+
+/* 顶部 */
+
+.header {
+  position: absolute;
+  z-index: 5;
+  top: max(21px, env(safe-area-inset-top));
+  left: 0;
+  width: 100%;
+  padding: 0 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  color: #c6b795;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.header span:last-child {
+  opacity: .65;
+}
+
+/* 标题 */
+
+.intro {
+  position: absolute;
+  z-index: 4;
+  top: 9.5%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 1s;
+}
+
+.intro .small {
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 5px;
+  margin-bottom: 13px;
+}
+
+.intro h1 {
+  font-weight: 400;
+  letter-spacing: 4px;
+  font-size: clamp(25px, 4vw, 42px);
+  color: #f1dfb8;
+  text-shadow: 0 0 25px rgba(233,199,123,.3);
+}
+
+.intro p {
+  margin-top: 12px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #b2c1aa;
+}
+
+/* 中央祝福文字 */
+
+.blessing {
+  position: absolute;
+  z-index: 4;
+  top: 53%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(82%, 590px);
+  max-height: 55%;
+  padding: 24px 18px;
+  overflow-y: auto;
+  text-align: center;
+  display: none;
+  scrollbar-width: none;
+  animation: blessingAppear 1.3s ease both;
+  -webkit-overflow-scrolling: touch;
+}
+
+.blessing::-webkit-scrollbar {
+  display: none;
+}
+
+.blessing.active {
+  display: block;
+}
+
+@keyframes blessingAppear {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%);
+    filter: blur(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+    filter: blur(0);
+  }
+}
+
+/* 中央暗部让文字更容易阅读 */
+
+.blessing::before {
+  content: "";
+  position: absolute;
+  inset: -35% -23%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    rgba(5,12,13,.78) 0%,
+    rgba(5,12,13,.52) 48%,
+    rgba(5,12,13,0) 100%
+  );
+  filter: blur(15px);
+  pointer-events: none;
+}
+
+.blessing-kicker {
+  font-size: 10px;
+  letter-spacing: 4px;
+  margin-bottom: 17px;
+  color: #f1c879;
+  text-shadow: 0 0 15px currentColor;
+}
+
+.blessing-symbol {
+  font-size: 27px;
+  margin-bottom: 12px;
+  color: #ffe5a6;
+  text-shadow: 0 0 25px currentColor;
+  animation: symbolPulse 2.5s infinite;
+}
+
+@keyframes symbolPulse {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+.blessing h2 {
+  font-weight: 400;
+  letter-spacing: 3px;
+  line-height: 1.5;
+  font-size: clamp(23px, 4vw, 35px);
+  margin-bottom: 23px;
+  color: #ffe7bc;
+  text-shadow:
+    0 0 15px rgba(255,206,130,.45),
+    0 2px 15px rgba(0,0,0,.7);
+}
+
+.blessing .quote {
+  font-family: Georgia, "Songti SC", "SimSun", serif;
+  font-size: clamp(15px, 2vw, 19px);
+  letter-spacing: 1px;
+  line-height: 2.15;
+  color: #fff0d6;
+  text-shadow: 0 2px 12px #000;
+}
+
+.blessing .author {
+  margin-top: 17px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: #f2d18c;
+}
+
+.blessing .source {
+  margin-top: 8px;
+  font-size: 10px;
+  color: #b4b8a9;
+  letter-spacing: 1px;
+}
+
+.blessing .wish {
+  margin: 23px auto 0;
+  padding-top: 18px;
+  border-top: 1px solid rgba(240,202,133,.35);
+  width: 85%;
+  font-size: 13px;
+  line-height: 2.05;
+  white-space: pre-line;
+  letter-spacing: 1px;
+  color: #e2e4d5;
+  text-shadow: 0 2px 10px #000;
+}
+
+.blessing .signature {
+  margin-top: 20px;
+  color: #f0c77d;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+/* 底部 */
+
+.hint {
+  position: absolute;
+  z-index: 4;
+  bottom: calc(100px + env(safe-area-inset-bottom));
+  width: 100%;
+  text-align: center;
+  color: #e0c796;
+  font-size: 10px;
+  letter-spacing: 2px;
+  animation: breathe 3s infinite;
+  pointer-events: none;
+  transition: opacity .5s;
+}
+
+@keyframes breathe {
+  0%,100% { opacity: .42; }
+  50% { opacity: 1; }
+}
+
+.controls {
+  position: absolute;
+  z-index: 6;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+}
+
+.btn {
+  min-height: 40px;
+  padding: 10px 22px;
+  border: 1px solid rgba(233,199,123,.65);
+  background: rgba(10,25,19,.72);
+  color: #f1d9a8;
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: .3s;
+  border-radius: 2px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:active {
+  background: rgba(233,199,123,.25);
+  transform: scale(.96);
+}
+
+.btn:hover {
+  box-shadow: 0 0 20px rgba(233,199,123,.2);
+  border-color: #ffe1a5;
+}
+
+/* 手机 */
+
+@media(max-width:600px) {
+
+  .header {
+    padding: 0 5%;
+    font-size: 8px;
+    letter-spacing: 2px;
+  }
+
+  .intro {
+    top: 10%;
+  }
+
+  .intro .small {
+    font-size: 9px;
+    margin-bottom: 10px;
+  }
+
+  .intro h1 {
+    font-size: clamp(23px, 6.5vw, 30px);
+    letter-spacing: 2px;
+  }
+
+  .intro p {
+    font-size: 10px;
+    margin-top: 9px;
+  }
+
+  .blessing {
+    top: 53%;
+    width: 90%;
+    max-height: 57%;
+    padding: 15px 9px;
+  }
+
+  .blessing-kicker {
+    font-size: 9px;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+  }
+
+  .blessing-symbol {
+    font-size: 23px;
+    margin-bottom: 9px;
+  }
+
+  .blessing h2 {
+    font-size: clamp(21px, 6vw, 28px);
+    margin-bottom: 16px;
+  }
+
+  .blessing .quote {
+    font-size: 15px;
+    line-height: 1.95;
+  }
+
+  .blessing .author {
+    font-size: 12px;
+    margin-top: 12px;
+  }
+
+  .blessing .source {
+    font-size: 9px;
+  }
+
+  .blessing .wish {
+    width: 94%;
+    font-size: 12px;
+    line-height: 1.9;
+    margin-top: 16px;
+    padding-top: 13px;
+  }
+
+  .blessing .signature {
+    margin-top: 14px;
+    font-size: 9px;
+  }
+
+  .hint {
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .controls {
+    gap: 9px;
+    bottom: max(17px, env(safe-area-inset-bottom));
+  }
+
+  .btn {
+    min-height: 38px;
+    padding: 9px 16px;
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+}
+
+@media(max-height:700px) {
+  .intro {
+    top: 6%;
+  }
+
+  .intro .small {
+    margin-bottom: 7px;
+  }
+
+  .intro p {
+    margin-top: 6px;
+  }
+
+  .blessing {
+    top: 51%;
+    max-height: 57%;
+  }
+
+  .blessing .wish {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+
+  .blessing h2 {
+    margin-bottom: 12px;
+  }
+
+  .blessing .author {
+    margin-top: 9px;
+  }
+
+  .blessing .signature {
+    margin-top: 10px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .blessing-symbol, .hint {
+    animation: none;
+  }
+}
+
+</style>
 </head>
+
 <body>
-    <h1>雪楼春</h1>
-    <p>这是我的第一个网站。</p>
+
+<div class="scene" id="scene">
+
+  <div class="header">
+    <span>NO. 001 · CHRISTMAS</span>
+    <span id="year"></span>
+  </div>
+
+  <div class="intro">
+    <div class="small">MERRY CHRISTMAS</div>
+    <h1>A Little Christmas Wish</h1>
+    <p>愿这个冬天，有光，有雪，也有温暖。</p>
+  </div>
+
+  <canvas id="canvas"></canvas>
+
+  <!-- 祝福始终在原页面中央显示 -->
+
+  <div class="blessing" id="blessing">
+
+    <div class="blessing-kicker" id="kicker"></div>
+
+    <div class="blessing-symbol" id="symbol">✦</div>
+
+    <h2 id="title"></h2>
+
+    <div class="quote" id="quote"></div>
+
+    <div class="author" id="author"></div>
+
+    <div class="source" id="source"></div>
+
+    <div class="wish" id="wish"></div>
+
+    <div class="signature" id="signature"></div>
+
+  </div>
+
+  <div class="hint" id="hint">
+    ✦ 点亮树顶的星星，抽取一份专属祝福 ✦
+  </div>
+
+  <div class="controls">
+
+    <button class="btn" id="starBtn">
+      点亮星星 ✧
+    </button>
+
+    <button class="btn" id="snowBtn">
+      暂停飘雪
+    </button>
+
+  </div>
+
+</div>
+
+
+<script>
+
+/* ==========================================
+   1. 个性化内容
+========================================== */
+
+const CONFIG = {
+
+  friendName: "亲爱的朋友",
+
+  signature: "WITH LOVE · MERRY CHRISTMAS",
+
+  blessings: [
+
+    {
+      id: "sun",
+      kicker: "01 · THE INNER SUMMER",
+      symbol: "☀",
+      title: "心里有一个夏天",
+      quote: "在隆冬，我终于发现，自己身上有一个不可战胜的夏天。",
+      author: "阿尔贝·加缪",
+      source: "《重返蒂巴萨》",
+      wish: "愿你在漫长的冬日里，始终拥有属于自己的光亮。\n即使世界偶尔寒冷，也请记得内心的热烈。\n愿你始终热爱生活，始终相信美好的事物。",
+      theme: "sun"
+    },
+
+    {
+      id: "meteor",
+      kicker: "02 · KEEP MOVING FORWARD",
+      symbol: "☄",
+      title: "勇敢地向前走",
+      quote: "那些未能杀死我的，使我更强大。",
+      author: "弗里德里希·尼采",
+      source: "《偶像的黄昏》· 格言与箴言 §8",
+      wish: "愿你拥有面对未知的勇气。\n那些经历过的艰难，终将成为生命的一部分。\n愿你不畏惧远方，也不辜负此刻。",
+      theme: "meteor"
+    },
+
+    {
+      id: "planet",
+      kicker: "03 · INFINITE POSSIBILITIES",
+      symbol: "✧",
+      title: "未来有无限可能",
+      quote: "我们知道自己是什么，却不知道自己可能成为什么。",
+      author: "威廉·莎士比亚",
+      source: "《哈姆雷特》第四幕第五场",
+      wish: "愿你永远保有对世界的好奇。\n不要轻易给自己的人生设定边界。\n未来还有许多星球等待你去探索。",
+      theme: "planet"
+    },
+
+    {
+      id: "constellation",
+      kicker: "04 · FAITH IN THE DAWN",
+      symbol: "✦",
+      title: "黎明之前的信念",
+      quote: "信念是一只鸟，它在黎明仍然黑暗时，便感受到了光，并开始歌唱。",
+      author: "拉宾德拉纳特·泰戈尔",
+      source: "《萤火虫》第191则",
+      wish: "愿你在看不见答案的时候，依然相信自己的方向。\n每一个新的清晨，都有重新出发的可能。\n愿希望永远在你的心中歌唱。",
+      theme: "constellation"
+    },
+
+    {
+      id: "aurora",
+      kicker: "05 · BEAUTY AND TERROR",
+      symbol: "❋",
+      title: "让一切发生",
+      quote: "让一切发生：美与恐惧。只管前行，没有一种感受会是永恒的。",
+      author: "莱纳·马利亚·里尔克",
+      source: "《时祷书》第一部",
+      wish: "愿你坦然经历生活中的欢愉与遗憾。\n不必急着成为某种完美的模样。\n只管继续走下去，生命总有新的风景。",
+      theme: "aurora"
+    }
+
+  ]
+
+};
+
+
+/* ==========================================
+   2. Canvas 基础
+========================================== */
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const scene = document.getElementById("scene");
+
+let W = 0;
+let H = 0;
+let DPR = 1;
+
+let particles = [];
+let snowflakes = [];
+
+let snowRunning = true;
+let currentBlessing = null;
+let lastIndex = -1;
+
+let starHit = null;
+
+let tree = {
+  cx: 0,
+  top: 0,
+  bottom: 0,
+  half: 0
+};
+
+document.getElementById("year").textContent =
+  new Date().getFullYear() + " · WINTER";
+
+function rand(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+function hash(i, salt = 1) {
+  const n = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+
+/* ==========================================
+   3. 初始化粒子圣诞树
+========================================== */
+
+function resize() {
+
+  const oldW = W;
+  const oldH = H;
+
+  W = window.innerWidth;
+  H = window.innerHeight;
+
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  tree = {
+
+    cx: W / 2,
+
+    top: H * 0.22,
+
+    bottom: H * 0.80,
+
+    half: W < 600
+      ? Math.min(W * 0.42, H * 0.31)
+      : Math.min(W * 0.30, H * 0.35)
+
+  };
+
+  if (oldW && oldH && particles.length) {
+
+    for (const p of particles) {
+      p.x *= W / oldW;
+      p.y *= H / oldH;
+    }
+
+  } else {
+
+    createParticles();
+
+  }
+
+  updateSnow();
+
+  if (currentBlessing) {
+    transformTree(currentBlessing.theme);
+  }
+
+}
+
+function createParticles() {
+
+  particles = [];
+
+  const count = W < 600 ? 1000 : 1450;
+
+  for (let i = 0; i < count; i++) {
+
+    const t = rand(0.025, 0.995);
+
+    const x =
+      tree.cx + rand(-0.92, 0.92) * t * tree.half;
+
+    const y =
+      tree.top + t * (tree.bottom - tree.top);
+
+    particles.push({
+
+      x,
+      y,
+
+      tx: x,
+      ty: y,
+
+      size: rand(.7, 2.2),
+
+      phase: rand(0, Math.PI * 2),
+
+      color: "#70a96c",
+
+      alpha: rand(.5, 1)
+
+    });
+
+  }
+
+}
+
+
+/* ==========================================
+   4. 五种主题的粒子颜色
+========================================== */
+
+const palettes = {
+
+  sun: [
+    "#fff5bb",
+    "#ffdd78",
+    "#ffad52",
+    "#f47d44",
+    "#ffe6a0",
+    "#fffdf0"
+  ],
+
+  meteor: [
+    "#fff6d8",
+    "#ffc36f",
+    "#ff785e",
+    "#ca8cff",
+    "#a9baff",
+    "#ffe7af"
+  ],
+
+  planet: [
+    "#e0fff3",
+    "#8be5cc",
+    "#66aef2",
+    "#f0cf8d",
+    "#b0a7ff",
+    "#ffffff"
+  ],
+
+  constellation: [
+    "#fff6d5",
+    "#f5d48d",
+    "#a8c9ff",
+    "#d3a6ff",
+    "#ffffff",
+    "#ffdfaa"
+  ],
+
+  aurora: [
+    "#b4ffcf",
+    "#70efcf",
+    "#75cce7",
+    "#d3f69c",
+    "#ffe7a1",
+    "#e6b9ff"
+  ]
+
+};
+
+
+/* ==========================================
+   5. 根据五个主题生成目标粒子坐标
+========================================== */
+
+function getThemeTarget(theme, i) {
+
+  const a = hash(i, 1) * Math.PI * 2;
+
+  const r = hash(i, 2);
+
+  const r2 = hash(i, 3);
+
+  const cx = W * .5;
+  const cy = H * .51;
+
+  const short = Math.min(W, H);
+
+  /* 主题一：金色太阳 */
+
+  if (theme === "sun") {
+
+    const rx = W * .43;
+    const ry = H * .43;
+
+    if (i % 100 < 59) {
+
+      const radius = .57 + r * .43;
+
+      return {
+        x: cx + Math.cos(a) * rx * radius,
+        y: cy + Math.sin(a) * ry * radius
+      };
+
+    }
+
+    if (i % 100 < 90) {
+
+      const rays = Math.floor(r * 32);
+
+      const angle =
+        rays * Math.PI * 2 / 32 + (r2 - .5) * .07;
+
+      const radius = .55 + hash(i, 4) * .55;
+
+      return {
+        x: cx + Math.cos(angle) * rx * radius,
+        y: cy + Math.sin(angle) * ry * radius
+      };
+
+    }
+
+    return {
+      x: rand(0, W),
+      y: rand(0, H)
+    };
+
+  }
+
+
+  /* 主题二：流星雨 */
+
+  if (theme === "meteor") {
+
+    const trails = [
+
+      [.02, .16, .43, .40],
+      [.28, .02, .45, .37],
+      [.66, .05, .30, .38],
+      [.03, .51, .46, .32],
+      [.96, .26, -.42, .35],
+      [.17, .97, .37, -.37],
+      [.73, .96, .25, -.42],
+      [.97, .77, -.39, -.33],
+      [.44, .18, .42, .48],
+      [.01, .83, .40, -.38]
+    ];
+
+    const trail = trails[i % trails.length];
+
+    const t = r;
+
+    const spread = (r2 - .5) * 0.015;
+
+    if (i % 100 < 85) {
+
+      return {
+
+        x: (trail[0] + trail[2] * t + spread) * W,
+
+        y: (trail[1] + trail[3] * t + spread) * H
+
+      };
+
+    }
+
+    return {
+      x: rand(0, W),
+      y: rand(0, H)
+    };
+
+  }
+
+
+  /* 主题三：行星与轨道 */
+
+  if (theme === "planet") {
+
+    const ring = i % 100;
+
+    if (ring < 60) {
+
+      const radius = .67 + r * .33;
+
+      const angle = a - .30;
+
+      return {
+
+        x: cx + Math.cos(angle) * W * .47 * radius,
+
+        y: cy + Math.sin(angle) * H * .37 * radius
+
+      };
+
+    }
+
+    if (ring < 91) {
+
+      const angle = a;
+
+      const radius = Math.sqrt(r) * short * .23;
+
+      return {
+
+        x: cx - short * .12 + Math.cos(angle) * radius,
+
+        y: cy - short * .04 + Math.sin(angle) * radius * .75
+
+      };
+
+    }
+
+    return {
+      x: rand(0, W),
+      y: rand(0, H)
+    };
+
+  }
+
+
+  /* 主题四：星座 */
+
+  if (theme === "constellation") {
+
+    const anchors = [
+
+      [.05,.12],[.18,.07],[.31,.17],[.49,.08],[.67,.14],
+      [.86,.07],[.96,.19],[.89,.35],[.98,.53],[.81,.67],
+      [.94,.86],[.75,.94],[.57,.86],[.37,.95],[.18,.85],
+      [.03,.72],[.12,.51],[.03,.32],[.29,.37],[.49,.29],
+      [.69,.39],[.54,.62],[.31,.69],[.67,.78]
+
+    ];
+
+    const edges = [
+
+      [0,1],[1,2],[2,3],[3,4],[4,5],[5,6],
+      [6,7],[7,8],[8,9],[9,10],[10,11],[11,12],
+      [12,13],[13,14],[14,15],[15,16],[16,17],[17,0],
+      [2,18],[18,19],[19,20],[20,21],[21,22],[22,18],
+      [21,23],[23,12],[2,19],[4,20]
+
+    ];
+
+    if (i % 100 < 83) {
+
+      const edge = edges[i % edges.length];
+
+      const p1 = anchors[edge[0]];
+      const p2 = anchors[edge[1]];
+
+      const t = r;
+
+      const jitter = (r2 - .5) * .012;
+
+      return {
+
+        x: (p1[0] + (p2[0] - p1[0]) * t + jitter) * W,
+
+        y: (p1[1] + (p2[1] - p1[1]) * t + jitter) * H
+
+      };
+
+    }
+
+    const point = anchors[i % anchors.length];
+
+    return {
+
+      x: point[0] * W + (r2 - .5) * 12,
+
+      y: point[1] * H + (hash(i, 5) - .5) * 12
+
+    };
+
+  }
+
+
+  /* 主题五：极光 */
+
+  if (theme === "aurora") {
+
+    const band = i % 8;
+
+    const x = rand(-.04, 1.04) * W;
+
+    const yBase = H * (.11 + band * .105);
+
+    const wave =
+      Math.sin(x / W * Math.PI * 3 + band * .8) * H * .046;
+
+    const wave2 =
+      Math.sin(x / W * Math.PI * 6 + band) * H * .022;
+
+    return {
+
+      x,
+
+      y: yBase + wave + wave2 + (r2 - .5) * 19
+
+    };
+
+  }
+
+  return { x, y };
+
+}
+
+
+/* ==========================================
+   6. 圣诞树变成主题图案
+========================================== */
+
+function transformTree(theme) {
+
+  const palette = palettes[theme];
+
+  particles.forEach((p, i) => {
+
+    const target = getThemeTarget(theme, i);
+
+    p.tx = target.x;
+    p.ty = target.y;
+
+    p.color = palette[
+      Math.floor(hash(i, 6) * palette.length)
+    ];
+
+    p.size = .9 + hash(i, 7) * 2.1;
+
+    p.alpha = .55 + hash(i, 8) * .45;
+
+  });
+
+}
+
+
+/* ==========================================
+   7. 圣诞树原始形态
+========================================== */
+
+function drawTree(time) {
+
+  const { cx, top, bottom, half } = tree;
+
+  const treeH = bottom - top;
+
+  // 树枝轮廓
+
+  for (let i = 0; i < 9; i++) {
+
+    const t = .19 + i * .087;
+
+    const y = top + t * treeH;
+
+    const width = t * half;
+
+    ctx.beginPath();
+
+    ctx.moveTo(cx - width, y);
+
+    ctx.quadraticCurveTo(
+      cx, y + 17 * t, cx + width, y
+    );
+
+    ctx.strokeStyle = "rgba(73,130,91,.2)";
+
+    ctx.lineWidth = 7 * t + 1;
+
+    ctx.lineCap = "round";
+
+    ctx.stroke();
+
+  }
+
+
+  // 树体粒子
+
+  for (const p of particles) {
+
+    const flicker =
+      .5 + .5 * Math.sin(time * .0015 + p.phase);
+
+    ctx.beginPath();
+
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+
+    ctx.fillStyle = p.color === "#70a96c"
+      ? `rgba(65,${100 + flicker * 30},75,.85)`
+      : "#e9c77b";
+
+    ctx.shadowColor = "#75ba7d";
+
+    ctx.shadowBlur = 5;
+
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+
+  }
+
+
+  // 螺旋灯带
+
+  ctx.beginPath();
+
+  for (let i = 0; i <= 180; i++) {
+
+    const v = i / 180;
+
+    const t = .12 + v * .83;
+
+    const y = top + t * treeH;
+
+    const x = cx +
+      Math.sin(v * Math.PI * 7) * t * half * .82;
+
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+
+  }
+
+  ctx.strokeStyle = "rgba(236,194,103,.5)";
+
+  ctx.lineWidth = 1.5;
+
+  ctx.shadowColor = "#e9c77b";
+
+  ctx.shadowBlur = 9;
+
+  ctx.stroke();
+
+  ctx.shadowBlur = 0;
+
+
+  // 灯光
+
+  for (let i = 0; i < 35; i++) {
+
+    const v = i / 35;
+
+    const t = .12 + v * .83;
+
+    const x = cx +
+      Math.sin(v * Math.PI * 7) * t * half * .82;
+
+    const y = top + t * treeH;
+
+    const glow =
+      .4 + .6 * Math.sin(time * .003 + i);
+
+    circle(x, y, 1.3 + glow, "#ffe39a", 8);
+
+  }
+
+
+  // 圣诞球
+
+  const decorations = [
+
+    [-.3,.30,"#e1b96c"],
+    [.48,.40,"#bf5742"],
+    [-.65,.54,"#e3c176"],
+    [.18,.57,"#dfb75d"],
+    [-.18,.70,"#b34e43"],
+    [.63,.69,"#e2ca8a"],
+    [-.53,.83,"#be5741"],
+    [.36,.87,"#e7c26c"]
+
+  ];
+
+  for (const d of decorations) {
+
+    const x = cx + d[0] * d[1] * half;
+
+    const y = top + d[1] * treeH;
+
+    circle(x, y, 7, d[2], 14);
+
+    circle(x - 2, y - 2, 2, "#fff1ce", 1);
+
+  }
+
+
+  // 树干
+
+  ctx.fillStyle = "#704b2c";
+
+  ctx.fillRect(cx - 10, bottom - 2, 20, 38);
+
+
+  // 礼物
+
+  drawGift(cx - half * .45, bottom - 5, 48, 37, "#a6463b", "#e9ca80");
+
+  drawGift(cx + half * .20, bottom + 4, 52, 40, "#286447", "#e9ca80");
+
+  drawGift(cx + half * .47, bottom + 9, 34, 29, "#a6463b", "#e9ca80");
+
+
+  // 树顶星星
+
+  drawStar(cx, top - 4, time);
+
+  starHit = {
+    x: cx,
+    y: top - 4,
+    r: 35
+  };
+
+}
+
+
+/* ==========================================
+   8. 基础图形
+========================================== */
+
+function circle(x, y, r, color, blur = 0) {
+
+  ctx.beginPath();
+
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+
+  ctx.fillStyle = color;
+
+  ctx.shadowColor = color;
+
+  ctx.shadowBlur = blur;
+
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+
+}
+
+function drawGift(x, y, w, h, color, ribbon) {
+
+  ctx.fillStyle = color;
+
+  ctx.fillRect(x, y, w, h);
+
+  ctx.fillStyle = ribbon;
+
+  ctx.fillRect(x + w * .44, y, w * .13, h);
+
+  ctx.fillRect(x, y + h * .25, w, h * .13);
+
+  ctx.strokeStyle = ribbon;
+
+  ctx.lineWidth = 3;
+
+  ctx.beginPath();
+
+  ctx.ellipse(x + w * .42, y - 3, w * .14, 5, -.5, 0, Math.PI * 2);
+
+  ctx.ellipse(x + w * .59, y - 3, w * .14, 5, .5, 0, Math.PI * 2);
+
+  ctx.stroke();
+
+}
+
+function drawStar(cx, cy, time) {
+
+  ctx.save();
+
+  ctx.translate(cx, cy);
+
+  ctx.rotate(time * .00015);
+
+  const pulse = 1 + Math.sin(time * .002) * .08;
+
+  const outer = 19 * pulse;
+
+  const inner = outer * .42;
+
+  ctx.beginPath();
+
+  for (let i = 0; i < 10; i++) {
+
+    const angle = -Math.PI / 2 + i * Math.PI / 5;
+
+    const r = i % 2 === 0 ? outer : inner;
+
+    const x = Math.cos(angle) * r;
+
+    const y = Math.sin(angle) * r;
+
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+
+  }
+
+  ctx.closePath();
+
+  ctx.fillStyle = "#ffe7aa";
+
+  ctx.shadowColor = "#ffd16f";
+
+  ctx.shadowBlur = 28;
+
+  ctx.fill();
+
+  ctx.restore();
+
+  ctx.shadowBlur = 0;
+
+}
+
+
+/* ==========================================
+   9. 主题粒子绘制
+========================================== */
+
+function drawTransformedParticles(time) {
+
+  for (let i = 0; i < particles.length; i++) {
+
+    const p = particles[i];
+
+    // 平滑粒子变形
+
+    p.x += (p.tx - p.x) * .037;
+
+    p.y += (p.ty - p.y) * .037;
+
+    const sparkle =
+      .62 + .38 * Math.sin(time * .003 + p.phase);
+
+    // 每隔一定数量产生光晕
+
+    if (i % 9 === 0) {
+
+      circle(
+        p.x,
+        p.y,
+        p.size * 2.4,
+        p.color,
+        12
+      );
+
+    }
+
+    circle(
+      p.x,
+      p.y,
+      p.size * (0.7 + sparkle * .55),
+      p.color,
+      5
+    );
+
+  }
+
+}
+
+
+/* ==========================================
+   10. 太阳主题装饰
+========================================== */
+
+function drawSun(time) {
+
+  const cx = W * .5;
+  const cy = H * .51;
+
+  const rx = W * .41;
+  const ry = H * .40;
+
+  ctx.save();
+
+  // 多层太阳光环
+
+  for (let i = 0; i < 5; i++) {
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+      cx,
+      cy,
+      rx * (.65 + i * .11),
+      ry * (.65 + i * .10),
+      0,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.strokeStyle =
+      `rgba(255,190,91,${.18 - i * .025})`;
+
+    ctx.lineWidth = 1.2;
+
+    ctx.stroke();
+
+  }
+
+
+  // 径向光芒
+
+  ctx.save();
+
+  ctx.translate(cx, cy);
+
+  ctx.rotate(time * .00006);
+
+  for (let i = 0; i < 64; i++) {
+
+    const a = Math.PI * 2 * i / 64;
+
+    const inner = .62 + hash(i, 14) * .11;
+
+    const outer = .95 + hash(i, 15) * .11;
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      Math.cos(a) * rx * inner,
+      Math.sin(a) * ry * inner
+    );
+
+    ctx.lineTo(
+      Math.cos(a) * rx * outer,
+      Math.sin(a) * ry * outer
+    );
+
+    ctx.strokeStyle = i % 2 === 0
+      ? "rgba(255,213,125,.7)"
+      : "rgba(255,136,73,.4)";
+
+    ctx.lineWidth = i % 2 === 0 ? 2 : 1;
+
+    ctx.stroke();
+
+  }
+
+  ctx.restore();
+
+
+  // 太阳光晕
+
+  const glow = ctx.createRadialGradient(
+    cx, cy, 10,
+    cx, cy, Math.min(W, H) * .40
+  );
+
+  glow.addColorStop(0, "rgba(255,197,97,.16)");
+
+  glow.addColorStop(.5, "rgba(248,125,62,.08)");
+
+  glow.addColorStop(1, "rgba(255,100,50,0)");
+
+  ctx.fillStyle = glow;
+
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.restore();
+
+}
+
+
+/* ==========================================
+   11. 流星主题装饰
+========================================== */
+
+function drawMeteors(time) {
+
+  const trails = [
+
+    [.02,.16,.43,.40],
+    [.28,.02,.45,.37],
+    [.66,.05,.30,.38],
+    [.03,.51,.46,.32],
+    [.96,.26,-.42,.35],
+    [.17,.97,.37,-.37],
+    [.73,.96,.25,-.42],
+    [.97,.77,-.39,-.33],
+    [.44,.18,.42,.48],
+    [.01,.83,.40,-.38]
+
+  ];
+
+  ctx.save();
+
+  for (let i = 0; i < trails.length; i++) {
+
+    const t = trails[i];
+
+    const phase = (time * .00008 + i * .19) % 1;
+
+    const x = (t[0] + t[2] * phase) * W;
+
+    const y = (t[1] + t[3] * phase) * H;
+
+    const length = W * .15;
+
+    const gradient = ctx.createLinearGradient(
+      x, y,
+      x - t[2] * length,
+      y - t[3] * length
+    );
+
+    gradient.addColorStop(0, "rgba(255,249,226,.95)");
+
+    gradient.addColorStop(.3, "rgba(255,185,105,.55)");
+
+    gradient.addColorStop(1, "rgba(203,114,255,0)");
+
+    ctx.beginPath();
+
+    ctx.moveTo(x, y);
+
+    ctx.lineTo(
+      x - t[2] * length,
+      y - t[3] * length
+    );
+
+    ctx.strokeStyle = gradient;
+
+    ctx.lineWidth = 2;
+
+    ctx.shadowColor = "#ffbf73";
+
+    ctx.shadowBlur = 17;
+
+    ctx.stroke();
+
+    circle(x, y, 3, "#fff5d3", 18);
+
+  }
+
+  ctx.restore();
+
+}
+
+
+/* ==========================================
+   12. 行星主题装饰
+========================================== */
+
+function drawPlanet(time) {
+
+  const cx = W * .5;
+  const cy = H * .51;
+
+  const r = Math.min(W, H) * .24;
+
+  ctx.save();
+
+
+  // 背后星云
+
+  const glow = ctx.createRadialGradient(
+    cx, cy, r * .3,
+    cx, cy, r * 3
+  );
+
+  glow.addColorStop(0, "rgba(88,190,180,.15)");
+
+  glow.addColorStop(.5, "rgba(71,128,210,.09)");
+
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+
+  ctx.fillStyle = glow;
+
+  ctx.fillRect(0, 0, W, H);
+
+
+  // 行星球体
+
+  const planet = ctx.createRadialGradient(
+    cx - r * .45,
+    cy - r * .42,
+    r * .05,
+    cx, cy, r
+  );
+
+  planet.addColorStop(0, "rgba(197,244,221,.24)");
+
+  planet.addColorStop(.3, "rgba(84,173,164,.16)");
+
+  planet.addColorStop(.7, "rgba(58,111,178,.15)");
+
+  planet.addColorStop(1, "rgba(18,35,76,0)");
+
+  ctx.beginPath();
+
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+
+  ctx.fillStyle = planet;
+
+  ctx.fill();
+
+
+  // 球体纹理
+
+  ctx.save();
+
+  ctx.beginPath();
+
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+
+  ctx.clip();
+
+  for (let i = 0; i < 12; i++) {
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+      cx + Math.sin(i * 3) * r * .25,
+      cy + i * 10 - r * .5,
+      r * .9,
+      5 + i,
+      -.2,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fillStyle = "rgba(191,240,220,.08)";
+
+    ctx.fill();
+
+  }
+
+  ctx.restore();
+
+
+  // 行星轨道
+
+  ctx.save();
+
+  ctx.translate(cx, cy);
+
+  ctx.rotate(-.3 + Math.sin(time * .0002) * .03);
+
+  for (let i = 0; i < 4; i++) {
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+      0, 0,
+      W * (.33 + i * .045),
+      H * (.15 + i * .02),
+      0, 0, Math.PI * 2
+    );
+
+    ctx.strokeStyle =
+      `rgba(158,219,230,${.31 - i * .05})`;
+
+    ctx.lineWidth = 1.3;
+
+    ctx.stroke();
+
+  }
+
+  ctx.restore();
+
+
+  // 轨道上的卫星
+
+  const angle = time * .0005;
+
+  const sx = cx + Math.cos(angle) * W * .43;
+
+  const sy = cy + Math.sin(angle) * H * .18;
+
+  circle(sx, sy, 5, "#fff1b8", 20);
+
+  ctx.restore();
+
+}
+
+
+/* ==========================================
+   13. 星座主题装饰
+========================================== */
+
+function drawConstellation(time) {
+
+  const points = [
+
+    [.05,.12],[.18,.07],[.31,.17],[.49,.08],[.67,.14],
+    [.86,.07],[.96,.19],[.89,.35],[.98,.53],[.81,.67],
+    [.94,.86],[.75,.94],[.57,.86],[.37,.95],[.18,.85],
+    [.03,.72],[.12,.51],[.03,.32],[.29,.37],[.49,.29],
+    [.69,.39],[.54,.62],[.31,.69],[.67,.78]
+
+  ];
+
+  const lines = [
+
+    [0,1],[1,2],[2,3],[3,4],[4,5],
+    [5,6],[6,7],[7,8],[8,9],[9,10],
+    [10,11],[11,12],[12,13],[13,14],
+    [14,15],[15,16],[16,17],[17,0],
+    [2,18],[18,19],[19,20],[20,21],
+    [21,22],[22,18],[21,23],[23,12]
+
+  ];
+
+  ctx.save();
+
+  // 星座连线
+
+  for (let i = 0; i < lines.length; i++) {
+
+    const a = points[lines[i][0]];
+
+    const b = points[lines[i][1]];
+
+    const pulse = .25 + .3 *
+      Math.sin(time * .001 + i);
+
+    ctx.beginPath();
+
+    ctx.moveTo(a[0] * W, a[1] * H);
+
+    ctx.lineTo(b[0] * W, b[1] * H);
+
+    ctx.strokeStyle = `rgba(170,190,255,${pulse})`;
+
+    ctx.lineWidth = 1;
+
+    ctx.stroke();
+
+  }
+
+
+  // 星座亮点
+
+  for (let i = 0; i < points.length; i++) {
+
+    const p = points[i];
+
+    const x = p[0] * W;
+
+    const y = p[1] * H;
+
+    const pulse = .6 + .4 *
+      Math.sin(time * .002 + i);
+
+    circle(
+      x,
+      y,
+      2.5 + pulse * 2,
+      "#e6d9ff",
+      20
+    );
+
+    if (i % 3 === 0) {
+
+      drawCross(x, y, 10 + pulse * 5);
+
+    }
+
+  }
+
+  ctx.restore();
+
+}
+
+function drawCross(x, y, size) {
+
+  ctx.save();
+
+  ctx.strokeStyle = "rgba(255,239,195,.8)";
+
+  ctx.shadowColor = "#fff0bd";
+
+  ctx.shadowBlur = 13;
+
+  ctx.lineWidth = 1;
+
+  ctx.beginPath();
+
+  ctx.moveTo(x - size, y);
+
+  ctx.lineTo(x + size, y);
+
+  ctx.moveTo(x, y - size);
+
+  ctx.lineTo(x, y + size);
+
+  ctx.stroke();
+
+  ctx.restore();
+
+}
+
+
+/* ==========================================
+   14. 极光主题装饰
+========================================== */
+
+function drawAurora(time) {
+
+  const colors = [
+
+    "rgba(79,231,170,.20)",
+
+    "rgba(63,205,217,.17)",
+
+    "rgba(163,245,153,.16)",
+
+    "rgba(184,126,241,.13)",
+
+    "rgba(244,216,140,.12)"
+
+  ];
+
+  ctx.save();
+
+  for (let band = 0; band < 7; band++) {
+
+    const base = H * (.10 + band * .12);
+
+    ctx.beginPath();
+
+    for (let x = 0; x <= W; x += 8) {
+
+      const y =
+        base +
+        Math.sin(x / W * Math.PI * 3 + time * .00025 + band) * H * .045 +
+        Math.sin(x / W * Math.PI * 6 - time * .0002) * H * .018;
+
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+
+    }
+
+    const gradient = ctx.createLinearGradient(
+      0, base - 80,
+      0, base + 80
+    );
+
+    gradient.addColorStop(0, "rgba(50,180,125,0)");
+
+    gradient.addColorStop(.5, colors[band % colors.length]);
+
+    gradient.addColorStop(1, "rgba(50,180,125,0)");
+
+    ctx.strokeStyle = gradient;
+
+    ctx.lineWidth = 38 + band * 4;
+
+    ctx.shadowColor = "#73e9c3";
+
+    ctx.shadowBlur = 28;
+
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+
+  }
+
+  ctx.restore();
+
+}
+
+
+/* ==========================================
+   15. 主题装饰调用
+========================================== */
+
+function drawThemeDecoration(time) {
+
+  if (!currentBlessing) return;
+
+  const theme = currentBlessing.theme;
+
+  if (theme === "sun") {
+    drawSun(time);
+  }
+
+  if (theme === "meteor") {
+    drawMeteors(time);
+  }
+
+  if (theme === "planet") {
+    drawPlanet(time);
+  }
+
+  if (theme === "constellation") {
+    drawConstellation(time);
+  }
+
+  if (theme === "aurora") {
+    drawAurora(time);
+  }
+
+}
+
+
+/* ==========================================
+   16. 雪花
+========================================== */
+
+function makeSnow(initial = false) {
+
+  return {
+
+    x: rand(0, W),
+
+    y: initial ? rand(0, H) : -10,
+
+    r: rand(.5, 2.3),
+
+    speed: rand(.35, 1.1),
+
+    drift: rand(-.35, .35),
+
+    alpha: rand(.25, .85)
+
+  };
+
+}
+
+function updateSnow() {
+
+  snowflakes = [];
+
+  for (let i = 0; i < 120; i++) {
+    snowflakes.push(makeSnow(true));
+  }
+
+}
+
+function drawSnow() {
+
+  if (!snowRunning) return;
+
+  for (const s of snowflakes) {
+
+    s.y += s.speed;
+
+    s.x += s.drift + Math.sin(s.y * .01) * .3;
+
+    if (s.y > H + 10) {
+      Object.assign(s, makeSnow());
+    }
+
+    if (s.x < -10) s.x = W + 10;
+
+    if (s.x > W + 10) s.x = -10;
+
+    circle(
+      s.x,
+      s.y,
+      s.r,
+      `rgba(255,255,245,${s.alpha})`,
+      4
+    );
+
+  }
+
+}
+
+
+/* ==========================================
+   17. 随机抽选与文字显示
+========================================== */
+
+function randomBlessing() {
+
+  const list = CONFIG.blessings;
+
+  let index;
+
+  do {
+
+    index = Math.floor(Math.random() * list.length);
+
+  } while (
+    index === lastIndex && list.length > 1
+  );
+
+  lastIndex = index;
+
+  const item = list[index];
+
+  currentBlessing = item;
+
+  // 页面背景转换主题
+
+  scene.dataset.theme = item.theme;
+
+  // 让圣诞树粒子转化成新图案
+
+  transformTree(item.theme);
+
+  // 原位显示文字，不打开弹窗
+
+  document.getElementById("kicker").textContent =
+    item.kicker;
+
+  document.getElementById("symbol").textContent =
+    item.symbol;
+
+  document.getElementById("title").textContent =
+    item.title;
+
+  document.getElementById("quote").textContent =
+    "“" + item.quote + "”";
+
+  document.getElementById("author").textContent =
+    "—— " + item.author;
+
+  document.getElementById("source").textContent =
+    item.source;
+
+  document.getElementById("wish").textContent =
+    CONFIG.friendName + "：\n\n" + item.wish;
+
+  document.getElementById("signature").textContent =
+    CONFIG.signature;
+
+  const blessing = document.getElementById("blessing");
+
+  blessing.classList.remove("active");
+
+  // 重新触发淡入动画
+
+  void blessing.offsetWidth;
+
+  blessing.classList.add("active");
+
+  document.getElementById("starBtn").textContent =
+    "再抽一份祝福 ✧";
+
+  document.getElementById("hint").textContent =
+    "✦ 愿每一颗星星，都带来不同的惊喜 ✦";
+
+}
+
+
+/* ==========================================
+   18. 返回圣诞树
+========================================== */
+
+function resetTree() {
+
+  currentBlessing = null;
+
+  scene.dataset.theme = "";
+
+  const blessing = document.getElementById("blessing");
+
+  blessing.classList.remove("active");
+
+  document.getElementById("starBtn").textContent =
+    "点亮星星 ✧";
+
+  document.getElementById("hint").textContent =
+    "✦ 点亮树顶的星星，抽取一份专属祝福 ✦";
+
+  // 粒子重新回到树形
+
+  for (const p of particles) {
+
+    const t = rand(.025, .995);
+
+    p.tx =
+      tree.cx + rand(-.92, .92) * t * tree.half;
+
+    p.ty =
+      tree.top + t * (tree.bottom - tree.top);
+
+    p.color = "#70a96c";
+
+    p.size = rand(.7, 2.2);
+
+  }
+
+}
+
+
+/* ==========================================
+   19. 动画循环
+========================================== */
+
+function animate(time) {
+
+  ctx.clearRect(0, 0, W, H);
+
+  if (currentBlessing) {
+
+    // 先画主题装饰
+
+    drawThemeDecoration(time);
+
+    // 粒子变形并组成主题图案
+
+    drawTransformedParticles(time);
+
+  } else {
+
+    // 无祝福时显示完整圣诞树
+
+    drawTree(time);
+
+  }
+
+  // 全屏雪花始终保留
+
+  drawSnow();
+
+  requestAnimationFrame(animate);
+
+}
+
+
+/* ==========================================
+   20. 交互
+========================================== */
+
+document.getElementById("starBtn")
+  .addEventListener("click", randomBlessing);
+
+document.getElementById("snowBtn")
+  .addEventListener("click", function() {
+
+    snowRunning = !snowRunning;
+
+    this.textContent =
+      snowRunning ? "暂停飘雪" : "开启飘雪";
+
+  });
+
+
+canvas.addEventListener("click", function(e) {
+
+  if (currentBlessing) return;
+
+  if (!starHit) return;
+
+  const rect = canvas.getBoundingClientRect();
+
+  const x = e.clientX - rect.left;
+
+  const y = e.clientY - rect.top;
+
+  const distance = Math.hypot(
+    x - starHit.x,
+    y - starHit.y
+  );
+
+  if (distance < starHit.r) {
+    randomBlessing();
+  }
+
+});
+
+
+canvas.addEventListener("pointermove", function(e) {
+
+  if (currentBlessing || !starHit) {
+
+    canvas.style.cursor = "default";
+
+    return;
+
+  }
+
+  const rect = canvas.getBoundingClientRect();
+
+  const x = e.clientX - rect.left;
+
+  const y = e.clientY - rect.top;
+
+  canvas.style.cursor =
+    Math.hypot(x - starHit.x, y - starHit.y) < starHit.r
+      ? "pointer"
+      : "default";
+
+});
+
+
+document.addEventListener("keydown", function(e) {
+
+  if (e.key === "Escape") {
+    resetTree();
+  }
+
+});
+
+
+/* ==========================================
+   21. 启动
+========================================== */
+
+window.addEventListener("resize", resize);
+
+resize();
+
+requestAnimationFrame(animate);
+
+</script>
+
 </body>
 </html>
